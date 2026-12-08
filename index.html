@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка автомобильного номера</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            color: #222222;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .card {
+            background-color: #ffffff;
+            max-width: 520px;
+            width: 100%;
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 24px;
+            color: #1a4b8c;
+        }
+        .subtitle {
+            color: #555555;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 14px;
+            font-size: 18px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        input[type="text"]:focus {
+            border-color: #1a4b8c;
+        }
+        button {
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ffffff;
+            background-color: #1a4b8c;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #13396b;
+        }
+        .hint {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 18px;
+        }
+        .result {
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 17px;
+            font-weight: bold;
+            display: none;
+        }
+        .result.valid {
+            display: block;
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .result.invalid {
+            display: block;
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+        @media (max-width: 480px) {
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Проверка автономера РФ</h1>
+        <p class="subtitle">Введите номер, чтобы узнать, может ли такой номер существовать</p>
+        <form id="plateForm">
+            <div class="input-group">
+                <input type="text" id="plateInput" placeholder="С065МК_78" maxlength="10" autocomplete="off">
+                <button type="submit">Проверить</button>
+            </div>
+        </form>
+        <div class="hint">
+            Формат: буква, 3 цифры, 2 буквы, подчёркивание и 2–3 цифры региона (например: С065МК_78)
+        </div>
+        <div id="resultBox" class="result"></div>
+    </div>
+    <script>
+        const allowedLetters = "АВЕКМНОРСТУХ";
+        const form = document.getElementById("plateForm");
+        const input = document.getElementById("plateInput");
+        const resultBox = document.getElementById("resultBox");
+
+        function isDigit(ch) {
+            return ch >= "0" && ch <= "9";
+        }
+
+        function checkPlate(z) {
+            if (
+                (z.length === 9 || z.length === 10) &&
+                allowedLetters.includes(z[0]) &&
+                isDigit(z[1]) && isDigit(z[2]) && isDigit(z[3]) &&
+                allowedLetters.includes(z[4]) &&
+                allowedLetters.includes(z[5]) &&
+                z[6] === "_" &&
+                isDigit(z[7]) && isDigit(z[8])
+            ) {
+                if (z.length === 10 && !isDigit(z[9])) {
+                    return false;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const value = input.value.trim().toUpperCase();
+            if (value === "") {
+                resultBox.className = "result invalid";
+                resultBox.textContent = "Введите номер для проверки";
+                return;
+            }
+            if (checkPlate(value)) {
+                resultBox.className = "result valid";
+                resultBox.textContent = "Такой номер существует (YES)";
+            } else {
+                resultBox.className = "result invalid";
+                resultBox.textContent = "Такого номера нет (NO)";
+            }
+        });
+    </script>
+</body>
+</html>
