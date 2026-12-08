@@ -114,34 +114,11 @@
         <div id="resultBox" class="result"></div>
     </div>
     <script>
-        const allowedLetters = "АВЕКМНОРСТУХ";
         const form = document.getElementById("plateForm");
         const input = document.getElementById("plateInput");
         const resultBox = document.getElementById("resultBox");
 
-        function isDigit(ch) {
-            return ch >= "0" && ch <= "9";
-        }
-
-        function checkPlate(z) {
-            if (
-                (z.length === 9 || z.length === 10) &&
-                allowedLetters.includes(z[0]) &&
-                isDigit(z[1]) && isDigit(z[2]) && isDigit(z[3]) &&
-                allowedLetters.includes(z[4]) &&
-                allowedLetters.includes(z[5]) &&
-                z[6] === "_" &&
-                isDigit(z[7]) && isDigit(z[8])
-            ) {
-                if (z.length === 10 && !isDigit(z[9])) {
-                    return false;
-                }
-                return true;
-            }
-            return false;
-        }
-
-        form.addEventListener("submit", function (event) {
+        form.addEventListener("submit", async function (event) {
             event.preventDefault();
             const value = input.value.trim().toUpperCase();
             if (value === "") {
@@ -149,7 +126,9 @@
                 resultBox.textContent = "Введите номер для проверки";
                 return;
             }
-            if (checkPlate(value)) {
+            const response = await fetch("/check?z=" + encodeURIComponent(value));
+            const answer = await response.text();
+            if (answer === "YES") {
                 resultBox.className = "result valid";
                 resultBox.textContent = "Такой номер существует (YES)";
             } else {
